@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anneler Günün Kutlu Olsun</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #db9dc7;
+            --text-color: #3b3b3b;
+            --petal-color: #e67c8b;
+            --center-color: #e0b046;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--bg-color);
+            overflow: hidden;
+            font-family: 'Quicksand', sans-serif;
+            position: relative;
+        }
+
+        /* Arka Plan Emojileri */
+        .confetti-area {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .emoji {
+            position: absolute;
+            animation: fall 10s linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* --- ÇİÇEK DÜZELTMESİ --- */
+        .flower-wrapper {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin-bottom: 40px;
+        }
+
+        /* Sarı Merkez: Tam orta nokta */
+        .flower-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40px;
+            height: 40px;
+            background: var(--center-color);
+            border-radius: 50%;
+            z-index: 10; /* En üstte */
+            transform: translate(-50%, -50%) scale(0); /* Tam merkezleme */
+            animation: popCenter 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            animation-delay: 2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* Yapraklar: Hepsi sarı merkezin tam ortasından doğacak */
+        .petal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 30px;
+            height: 75px;
+            background: var(--petal-color);
+            border-radius: 50%;
+            /* Yapraklar alt orta noktasından (sarı merkezin tam kalbi) dönecek */
+            transform-origin: center bottom;
+            /* Yaprağı başlangıçta merkeze çekmek için translate(-50%, -100%) */
+            transform: translate(-50%, -100%) rotate(calc(var(--i) * 45deg)) scale(0);
+            opacity: 0;
+            animation: bloomPetal 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            animation-delay: calc(0.3s + (var(--i) * 0.1s));
+            z-index: 5;
+        }
+
+        @keyframes bloomPetal {
+            to {
+                transform: translate(-50%, -100%) rotate(calc(var(--i) * 45deg)) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes popCenter {
+            to { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* Metinler */
+        .message-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            color: var(--text-color);
+            opacity: 0;
+            transform: translateY(20px);
+            margin-bottom: 20px;
+        }
+
+        .message-body {
+            font-size: clamp(0.9rem, 4vw, 1.1rem);
+            color: #555;
+            max-width: 500px;
+            line-height: 1.8;
+            padding: 0 20px;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .visible .message-title,
+        .visible .message-body {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 1.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="confetti-area" id="confetti"></div>
+
+    <div class="content-wrapper" id="main-content">
+        <div class="flower-wrapper">
+            <div class="petal" style="--i: 0;"></div>
+            <div class="petal" style="--i: 1;"></div>
+            <div class="petal" style="--i: 2;"></div>
+            <div class="petal" style="--i: 3;"></div>
+            <div class="petal" style="--i: 4;"></div>
+            <div class="petal" style="--i: 5;"></div>
+            <div class="petal" style="--i: 6;"></div>
+            <div class="petal" style="--i: 7;"></div>
+            
+            <div class="flower-center"></div>
+        </div>
+
+        <h1 class="message-title">Anneler Günün<br>Kutlu Olsun</h1>
+        <p class="message-body">
+            Canım Annem, varlığınla dünyamı aydınlatan en güzel çiçeksin. Koşulsuz sevgin, bitmek bilmez şefkatin ve her anımda bana verdiğin güç için teşekkür ederim. Sen benim için sadece bir anne değil, aynı zamanda en iyi arkadaşsın. Hayatımın en büyük hediyesi sensin. İyi ki varsın!
+        </p>
+    </div>
+
+    <script>
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('main-content').classList.add('visible');
+                startConfetti();
+            }, 2500);
+
+            function startConfetti() {
+                const area = document.getElementById('confetti');
+                const emojis = ['❤️', '✨', '🌸', '💖', '💐'];
+                for(let i=0; i<30; i++) {
+                    const e = document.createElement('span');
+                    e.className = 'emoji';
+                    e.innerText = emojis[Math.floor(Math.random()*emojis.length)];
+                    e.style.left = Math.random()*100 + 'vw';
+                    e.style.animationDelay = Math.random()*5 + 's';
+                    e.style.fontSize = (1 + Math.random()) + 'rem';
+                    area.appendChild(e);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
